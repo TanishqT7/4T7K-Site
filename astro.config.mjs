@@ -17,6 +17,6 @@ import sitemap from '@astrojs/sitemap';
 // ---------------------------------------------------------------------------
 export default defineConfig({
   site: 'https://tanishqt7.github.io',
-  base: '/4t7k-site/',
+  base: '/4T7K-Site/',
   integrations: [mdx(), sitemap()],
 });
