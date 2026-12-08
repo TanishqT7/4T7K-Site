@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export interface FeaturedItem {
+  type: 'blog' | 'video';
+  title: string;
+  href: string;
+  date: Date;
+  image?: ImageMetadata;
+  youtubeId?: string;
+}
+
+interface Props {
+  items: FeaturedItem[];
+}
+const { items } = Astro.props;
+---
+
+<div class="featured-grid">
+  {items.map((item) => (
+    <a class="featured-card" href={item.href} target={item.type === 'video' ? '_blank' : undefined} rel={item.type === 'video' ? 'noopener noreferrer' : undefined}>
+      <div class="thumb-wrap">
+        {item.image && (
+          <Image src={item.image} alt="" width={400} height={225} class="thumb" />
+        )}
+        {item.youtubeId && (
+          <img
+            src={`https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`}
+            alt=""
+            class="thumb"
+            loading="lazy"
+            width="400"
+            height="225"
+          />
+        )}
+        <span class={`badge badge-${item.type}`}>{item.type === 'video' ? 'Video' : 'Article'}</span>
+      </div>
+      <h3>{item.title}</h3>
+    </a>
+  ))}
+</div>
+
+<style>
+  .featured-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .featured-card {
+    color: var(--paper);
+    display: block;
+  }
+  .featured-card:hover { text-decoration: none; }
+  .featured-card:hover h3 { color: var(--orange); }
+
+  .thumb-wrap {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--ink-raised);
+  }
+  .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+  .badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+  }
+  .badge-blog { background: var(--orange); }
+  .badge-video { background: var(--blue); color: var(--paper); }
+
+  h3 {
+    font-size: 1rem;
+    margin: 0.75rem 0 0;
+  }
+</style>

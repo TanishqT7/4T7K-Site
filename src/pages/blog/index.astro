@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout title="Blog" description="All reviews and articles from 4T7K.">
+  <section class="section container">
+    <h1>Blog</h1>
+    <p class="intro">Full written reviews and the occasional opinion piece.</p>
+
+    {posts.length === 0 ? (
+      <p class="empty">Nothing published yet — check back soon.</p>
+    ) : (
+      <div class="card-grid">
+        {posts.map((post) => <BlogCard post={post} />)}
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .intro { color: var(--paper-dim); margin-top: -0.5rem; margin-bottom: 2.5rem; }
+  .empty { color: var(--paper-dim); }
+</style>

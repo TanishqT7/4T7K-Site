@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+
+const videos = (await getCollection('videos')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout title="Videos" description="All 4T7K videos, embedded straight from YouTube.">
+  <section class="section container">
+    <h1>Videos</h1>
+    <p class="intro">Everything from the channel, newest first.</p>
+
+    {videos.length === 0 ? (
+      <p class="empty">No videos listed yet — check back soon.</p>
+    ) : (
+      <div class="video-list">
+        {videos.map((video) => (
+          <div class="video-item">
+            <VideoEmbed youtubeId={video.data.youtubeId} title={video.data.title} />
+            <h3>{video.data.title}</h3>
+            {video.data.description && <p>{video.data.description}</p>}
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .intro { color: var(--paper-dim); margin-top: -0.5rem; margin-bottom: 2.5rem; }
+  .empty { color: var(--paper-dim); }
+  .video-list {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+  .video-item h3 { margin-top: 1rem; font-size: 1.1rem; }
+  .video-item p { color: var(--paper-dim); font-size: 0.95rem; }
+</style>

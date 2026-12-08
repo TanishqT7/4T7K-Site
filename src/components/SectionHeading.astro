@@ -1,0 +1,35 @@
+---
+interface Props {
+  title: string;
+  href?: string;
+  linkLabel?: string;
+}
+const { title, href, linkLabel } = Astro.props;
+---
+
+<div class="heading-row">
+  <div class="eyebrow-free-heading">
+    <span class="bar" aria-hidden="true"></span>
+    <h2>{title}</h2>
+  </div>
+  {href && linkLabel && (
+    <a class="see-all" href={href}>{linkLabel}</a>
+  )}
+</div>
+
+<style>
+  .heading-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .heading-row .eyebrow-free-heading { margin-bottom: 1.75rem; }
+  .see-all {
+    font-weight: 700;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  .see-all:hover { color: var(--orange); }
+</style>

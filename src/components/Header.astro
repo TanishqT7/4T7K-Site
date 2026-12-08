@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { withBase } from '../utils/url';
+
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'Products', href: '/products/' },
+  { label: 'Videos', href: '/videos/' },
+  { label: 'About', href: '/about/' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href={withBase('/')} class="brand" aria-label="4T7K home">
+      <Image src={logo} alt="4T7K logo" width={40} height={40} />
+      <span>4T7K</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <ul>
+        {navItems.map((item) => {
+          const href = withBase(item.href);
+          const isActive =
+            item.href === '/'
+              ? currentPath === href || currentPath === href.replace(/\/$/, '')
+              : currentPath.startsWith(href);
+          return (
+            <li>
+              <a href={href} aria-current={isActive ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: var(--ink-raised);
+    border-bottom: 1px solid var(--ink-raised-2);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-weight: 900;
+    font-size: 1.25rem;
+    color: var(--paper);
+  }
+  .brand:hover { text-decoration: none; color: var(--orange); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    color: var(--paper-dim);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  nav a:hover { color: var(--orange); text-decoration: none; }
+  nav a[aria-current='page'] { color: var(--paper); }
+
+  @media (max-width: 640px) {
+    nav ul { gap: 1rem; }
+    .brand span { display: none; }
+  }
+</style>

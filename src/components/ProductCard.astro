@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import { withBase } from '../utils/url';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+}
+const { product } = Astro.props;
+const { name, image, category, priceApprox, rating } = product.data;
+---
+
+<article class="product-card">
+  <a href={withBase(`/products/${product.id}/`)} class="thumb-link">
+    <Image src={image} alt={name} width={400} height={300} class="thumb" />
+  </a>
+  <div class="body">
+    <p class="category">{category}</p>
+    <h3><a href={withBase(`/products/${product.id}/`)}>{name}</a></h3>
+    <div class="meta">
+      {priceApprox && <span class="price">{priceApprox}</span>}
+      {typeof rating === 'number' && <span class="rating">{rating}/10</span>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    background: var(--ink-raised);
+    border: 1px solid var(--ink-raised-2);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .thumb-link { display: block; background: var(--ink); }
+  .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+  .body { padding: 1rem 1.25rem 1.25rem; }
+
+  .category {
+    margin: 0;
+    font-size: 0.75rem;
+    text-transform: lowercase;
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  h3 { font-size: 1.05rem; margin: 0.35rem 0 0.6rem; }
+  h3 a { color: var(--paper); }
+  h3 a:hover { color: var(--orange); text-decoration: none; }
+
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .price { color: var(--paper); font-weight: 700; }
+  .rating { color: var(--orange); font-weight: 700; }
+</style>

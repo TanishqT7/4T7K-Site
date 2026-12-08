@@ -1,16 +1,125 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import FeaturedGrid, { type FeaturedItem } from '../components/FeaturedGrid.astro';
+import BlogCard from '../components/BlogCard.astro';
+import ProductCard from '../components/ProductCard.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import { withBase } from '../utils/url';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const allVideos = (await getCollection('videos')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const allProducts = await getCollection('products');
+
+const latestVideo = allVideos[0];
+const latestPosts = allPosts.slice(0, 3);
+const featuredProducts = allProducts.filter((p) => p.data.featured).slice(0, 4);
+
+const featuredItems: FeaturedItem[] = [
+  ...allPosts
+    .filter((p) => p.data.featured)
+    .map((p): FeaturedItem => ({
+      type: 'blog',
+      title: p.data.title,
+      href: withBase(`/blog/${p.id}/`),
+      date: p.data.pubDate,
+      image: p.data.coverImage,
+    })),
+  ...allVideos
+    .filter((v) => v.data.featured)
+    .map((v): FeaturedItem => ({
+      type: 'video',
+      title: v.data.title,
+      href: `https://www.youtube.com/watch?v=${v.data.youtubeId}`,
+      date: v.data.pubDate,
+      youtubeId: v.data.youtubeId,
+    })),
+]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 6);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Home">
+  <Hero />
+
+  {featuredItems.length > 0 && (
+    <section class="section container">
+      <SectionHeading title="Best works" />
+      <FeaturedGrid items={featuredItems} />
+    </section>
+  )}
+
+  {latestVideo && (
+    <section class="section container video-section">
+      <SectionHeading title="Latest video" href={withBase('/videos/')} linkLabel="All videos" />
+      <div class="video-layout">
+        <VideoEmbed youtubeId={latestVideo.data.youtubeId} title={latestVideo.data.title} />
+        <div class="video-copy">
+          <h3>{latestVideo.data.title}</h3>
+          {latestVideo.data.description && <p>{latestVideo.data.description}</p>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section container">
+    <SectionHeading title="Latest from the blog" href={withBase('/blog/')} linkLabel="All posts" />
+    <div class="card-grid">
+      {latestPosts.map((post) => <BlogCard post={post} />)}
+    </div>
+  </section>
+
+  {featuredProducts.length > 0 && (
+    <section class="section container">
+      <SectionHeading title="Gear I recommend" href={withBase('/products/')} linkLabel="All products" />
+      <div class="card-grid">
+        {featuredProducts.map((product) => <ProductCard product={product} />)}
+      </div>
+    </section>
+  )}
+
+  <section class="section container about-teaser slant-top">
+    <div class="about-inner">
+      <h2>Off-camera, I also edit.</h2>
+      <p>
+        Alongside 4T7K, I'm building out a freelance video editing practice.
+        If you want to see that side of the work, my portfolio lives
+        separately.
+      </p>
+      <a class="btn btn-outline" href="https://tanishqt7.github.io" target="_blank" rel="noopener noreferrer">
+        View editing portfolio
+      </a>
+      <span class="divider" aria-hidden="true">·</span>
+      <a class="btn btn-outline" href={withBase('/about/')}>More about me</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .video-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .video-copy p { color: var(--paper-dim); }
+
+  @media (max-width: 760px) {
+    .video-layout { grid-template-columns: 1fr; }
+  }
+
+  .about-teaser {
+    background: var(--ink-raised);
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+  .about-inner { max-width: 48rem; }
+  .about-inner p { color: var(--paper-dim); margin-bottom: 1.5rem; }
+  .about-inner .btn { margin-right: 0.5rem; }
+  .divider { color: var(--paper-dim); margin-inline: 0.25rem; }
+</style>

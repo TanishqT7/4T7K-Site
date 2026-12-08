@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import { withBase } from '../utils/url';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+
+const dateLabel = post.data.pubDate.toLocaleDateString('en-IN', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+---
+
+<article class="blog-card">
+  <a href={withBase(`/blog/${post.id}/`)} class="thumb-link">
+    <Image src={post.data.coverImage} alt="" width={480} height={270} class="thumb" />
+  </a>
+  <div class="body">
+    <time datetime={post.data.pubDate.toISOString()}>{dateLabel}</time>
+    <h3><a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a></h3>
+    <p>{post.data.excerpt}</p>
+    {post.data.tags.length > 0 && (
+      <ul class="tags">
+        {post.data.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    )}
+  </div>
+</article>
+
+<style>
+  .blog-card {
+    background: var(--ink-raised);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .thumb-link { display: block; }
+  .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+  .body { padding: 1.25rem 1.5rem 1.5rem; }
+
+  time { color: var(--paper-dim); font-size: 0.85rem; }
+
+  h3 { margin-top: 0.4rem; font-size: 1.2rem; }
+  h3 a { color: var(--paper); }
+  h3 a:hover { color: var(--orange); text-decoration: none; }
+
+  .body p {
+    color: var(--paper-dim);
+    font-size: 0.95rem;
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+  }
+  .tags li {
+    font-size: 0.75rem;
+    color: var(--blue);
+    border: 1px solid var(--blue-deep);
+    border-radius: var(--radius-sm);
+    padding: 0.15rem 0.5rem;
+  }
+</style>

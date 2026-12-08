@@ -1,0 +1,146 @@
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Colors sampled directly from Logo.png / Banner.jpg / Profile_6.jpg so the
+   site palette matches your existing brand exactly, not an approximation.
+--------------------------------------------------------------------------- */
+:root {
+  /* base surfaces — a deep blue-black, not a flat grey/black */
+  --ink: #0a1420;
+  --ink-raised: #101e34;
+  --ink-raised-2: #16284a;
+
+  /* structural blue, from the banner */
+  --blue: #1f7fd1;
+  --blue-deep: #13284d;
+
+  /* the one accent — straight from the logo stroke */
+  --orange: #fa9b04;
+  --orange-deep: #c96e1f;
+
+  /* text */
+  --paper: #e9edf2;
+  --paper-dim: #93a4ba;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+
+  --container-width: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0 0 0.5em;
+  color: var(--paper);
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+h3 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); }
+
+p { max-width: 68ch; }
+
+a {
+  color: var(--orange);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+img { max-width: 100%; display: block; }
+
+/* visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.container {
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+.eyebrow-free-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow-free-heading .bar {
+  width: 2.5rem;
+  height: 0.4rem;
+  background: var(--orange);
+  flex-shrink: 0;
+  transform: skewX(-20deg);
+}
+
+.card-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--orange);
+  color: var(--ink);
+}
+.btn-primary:hover { background: #ffb020; }
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--blue);
+  color: var(--paper);
+}
+.btn-outline:hover { border-color: var(--orange); }
+
+/* the one recurring structural motif: a slanted edge, used sparingly */
+.slant-top {
+  clip-path: polygon(0 2.2vw, 100% 0, 100% 100%, 0 100%);
+}
+.slant-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.2vw), 0 100%);
+}

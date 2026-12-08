@@ -1,0 +1,92 @@
+---
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { withBase } from '../utils/url';
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+
+const product = await getEntry('products', slug);
+
+if (!product) {
+  console.warn(`AffiliateCTA: no product found for slug "${slug}"`);
+}
+---
+
+{product && (
+  <aside class="affiliate-cta">
+    <Image src={product.data.image} alt={product.data.name} width={96} height={96} class="thumb" />
+    <div class="info">
+      <p class="label">{product.data.category}</p>
+      <h4>{product.data.name}</h4>
+      <div class="meta">
+        {product.data.priceApprox && <span>{product.data.priceApprox}</span>}
+        {typeof product.data.rating === 'number' && (
+          <span class="rating">{product.data.rating}/10</span>
+        )}
+      </div>
+    </div>
+    <div class="buttons">
+      <a
+        class="btn btn-primary"
+        href={product.data.affiliateLink}
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+      >
+        Check price
+      </a>
+      <a class="detail-link" href={withBase(`/products/${product.id}/`)}>Full details</a>
+    </div>
+  </aside>
+)}
+
+<style>
+  .affiliate-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    background: var(--ink-raised);
+    border: 1px solid var(--blue-deep);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    margin-block: 2rem;
+  }
+
+  .thumb {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+
+  .info { flex: 1 1 200px; }
+
+  .label {
+    margin: 0;
+    font-size: 0.7rem;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  h4 { margin: 0.2rem 0 0.35rem; font-size: 1.05rem; }
+
+  .meta { display: flex; gap: 0.75rem; font-size: 0.85rem; }
+  .meta .rating { color: var(--orange); font-weight: 700; }
+
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .detail-link {
+    font-size: 0.8rem;
+    color: var(--paper-dim);
+  }
+  .detail-link:hover { color: var(--orange); }
+</style>

@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import profile from '../assets/profile.jpg';
+---
+
+<BaseLayout title="About" description="About Tanishq and the 4T7K channel.">
+  <section class="section container about">
+    <div class="intro-layout">
+      <Image src={profile} alt="Tanishq" width={280} height={280} class="photo" />
+      <div>
+        <h1>About me</h1>
+        <p class="placeholder-note">
+          Everything below is placeholder text — replace it with your own
+          story. A rough shape to write against:
+        </p>
+      </div>
+    </div>
+
+    <div class="prose">
+      <h2>How 4T7K started</h2>
+      <p>
+        [Write about why you started the channel in June 2022 — what you were
+        doing before, what made you press record the first time, and what
+        the channel looked like in the early days versus now.]
+      </p>
+
+      <h2>What I actually do</h2>
+      <p>
+        [Describe your process — how you pick products, how you test them,
+        what you're trying to give viewers that other tech channels don't.]
+      </p>
+
+      <h2>Why I write, not just film</h2>
+      <p>
+        [A line or two on why this site exists alongside the channel — what
+        a written review lets you do that a video can't.]
+      </p>
+
+      <h2>Editing, on the side</h2>
+      <p>
+        [A short paragraph on how you got into editing, and what kind of
+        freelance work you're taking on.]
+      </p>
+      <a class="btn btn-outline" href="https://tanishqt7.github.io" target="_blank" rel="noopener noreferrer">
+        See my editing portfolio
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro-layout {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+  .photo {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--orange);
+  }
+  .placeholder-note {
+    color: var(--paper-dim);
+    font-size: 0.9rem;
+  }
+  .prose { max-width: 60ch; }
+  .prose h2 { margin-top: 2.5rem; }
+  .prose p { color: var(--paper); }
+</style>

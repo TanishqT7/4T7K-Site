@@ -1,0 +1,135 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  return products.map((product) => ({
+    params: { slug: product.id },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const { Content } = await render(product);
+
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const reviewingPosts = allPosts.filter((post) =>
+  post.data.relatedProducts.some((ref) => ref.id === product.id)
+);
+---
+
+<BaseLayout title={product.data.name} description={`${product.data.name} — specs, pros and cons, and where to buy it.`}>
+  <article class="section container product-page">
+    <div class="layout">
+      <Image
+        src={product.data.image}
+        alt={product.data.name}
+        width={600}
+        height={450}
+        class="main-image"
+        priority
+      />
+
+      <div class="info">
+        <p class="category">{product.data.category}</p>
+        <h1>{product.data.name}</h1>
+        {product.data.brand && <p class="brand">by {product.data.brand}</p>}
+
+        <div class="meta-row">
+          {product.data.priceApprox && <span class="price">{product.data.priceApprox}</span>}
+          {typeof product.data.rating === 'number' && (
+            <span class="rating">{product.data.rating}/10</span>
+          )}
+        </div>
+
+        <a
+          class="btn btn-primary"
+          href={product.data.affiliateLink}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+        >
+          Check price on Amazon
+        </a>
+
+        {(product.data.pros.length > 0 || product.data.cons.length > 0) && (
+          <div class="pros-cons">
+            {product.data.pros.length > 0 && (
+              <div>
+                <h3>Pros</h3>
+                <ul>{product.data.pros.map((pro) => <li>{pro}</li>)}</ul>
+              </div>
+            )}
+            {product.data.cons.length > 0 && (
+              <div>
+                <h3>Cons</h3>
+                <ul>{product.data.cons.map((con) => <li>{con}</li>)}</ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {reviewingPosts.length > 0 && (
+      <section class="reviews">
+        <h2>Full reviews mentioning this</h2>
+        <div class="card-grid">
+          {reviewingPosts.map((post) => <BlogCard post={post} />)}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-bottom: 2.5rem;
+  }
+
+  .main-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .category { color: var(--blue); font-weight: 700; font-size: 0.8rem; margin: 0; }
+  .brand { color: var(--paper-dim); margin-top: 0.25rem; }
+
+  .meta-row {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    margin: 1rem 0 1.5rem;
+    font-size: 1.1rem;
+  }
+  .price { font-weight: 700; }
+  .rating { color: var(--orange); font-weight: 700; }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .pros-cons h3 { font-size: 1rem; }
+  .pros-cons ul { padding-left: 1.1rem; color: var(--paper-dim); }
+
+  .reviews { margin-top: 3rem; }
+  .reviews h2 { margin-bottom: 1.5rem; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .pros-cons { grid-template-columns: 1fr; }
+  }
+</style>
